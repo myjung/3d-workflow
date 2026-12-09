@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.env
+# 산출물과 가중치는 git에 넣지 않습니다
+outputs/
+weights/
+checkpoints/
+*.blend1
+*.safetensors
+*.ckpt
+*.pth
