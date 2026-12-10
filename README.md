@@ -48,6 +48,7 @@ python -m pipeline3d.run configs/pipeline.example.yaml --input concept.png
 
 ## 문서
 
+- [조사 종합과 로드맵](docs/synthesis-roadmap.md): 단계별 현재 최선, 공백, 검증 과제. 먼저 읽는 문서
 - [기술 지도](docs/tech-map.md)
 - [토폴로지 전략](docs/topology-strategies.md)
 - [프로덕션 토폴로지 수집](docs/topology-sources.md)
