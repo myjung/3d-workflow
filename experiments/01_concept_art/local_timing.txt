@@ -1,0 +1,11 @@
+zit local_zimage_turbo/p2_run1.png 16s
+zit local_zimage_turbo/p3_run1.png 16s
+zit local_zimage_turbo/p1_run2.png 16s
+qwen local_qwen2512/p1_run1.png 250s
+qwen local_qwen2512/p2_run1.png 240s
+qwen local_qwen2512/p3_run1.png 242s
+qwen local_qwen2512/p1_run2.png 218s
+qwen21 local_qwen21/p2_run1.png 86s
+qwen21 local_qwen21/p3_run1.png 90s
+qwen21 local_qwen21/p1_run2.png 122s
+qwen21 local_qwen21/p4_run1.png 86s
