@@ -1,0 +1,52 @@
+{
+ "asset": "codex_c1",
+ "bones": 30,
+ "skeleton_bbox": [
+  [
+   -0.23526261746883392,
+   -0.42559388279914856,
+   -0.479870080947876
+  ],
+  [
+   0.15027891099452972,
+   0.466339647769928,
+   0.276825875043869
+  ]
+ ],
+ "mesh_bbox": [
+  [
+   -0.29834210872650146,
+   -0.49610385298728943,
+   -0.4871956706047058
+  ],
+  [
+   0.32414376735687256,
+   0.4979134202003479,
+   0.48550987243652344
+  ]
+ ],
+ "variants": {
+  "skin_shrinkwrap": {
+   "verts": 6675,
+   "faces": 6680,
+   "tris": 0,
+   "quads": 6680,
+   "ngons": 0,
+   "quad_ratio": 1.0,
+   "nonmanifold_edges": 16,
+   "boundary_edges": 0,
+   "components": 1,
+   "irregular_verts": 110,
+   "irregular_ratio": 0.0165,
+   "extreme_poles": 15,
+   "quad_angle_dev_mean": 16.08,
+   "time_s": 0.2,
+   "note": "skin base 423 faces, subdiv 2, 3x shrinkwrap + smooth",
+   "acc_mean_pct": 0.4952,
+   "acc_p95_pct": 2.1605,
+   "cmp_mean_pct": 1.7352,
+   "cmp_p95_pct": 11.1658,
+   "chamfer_pct": 1.1152
+  }
+ }
+}
