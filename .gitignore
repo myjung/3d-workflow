@@ -11,3 +11,34 @@ checkpoints/
 *.safetensors
 *.ckpt
 *.pth
+
+# experiments: 코드, 프롬프트, 요약 지표, 리포트만 올리고 산출물과 로그는 로컬에 둡니다
+*.log
+*.glb
+*.obj
+*.fbx
+*.blend
+*.npz
+*.pc2
+*.pt
+experiments/01_concept_art/agy/
+experiments/01_concept_art/codex/
+experiments/01_concept_art/local_*/
+experiments/01_concept_art/sheets/
+experiments/01_concept_art/parts/*/
+!experiments/01_concept_art/parts/prompts/
+experiments/02_image_to_3d/out/
+experiments/02_image_to_3d/renders/
+experiments/02_image_to_3d/views/
+experiments/03_retopo/dl/
+experiments/03_retopo/work/
+experiments/03_retopo/renders/
+experiments/04_midpoly/renders/*/
+experiments/05_skeleton_topo/02_image_to_3d/
+experiments/05_skeleton_topo/out/*/*.png
+experiments/06_parts_assembly/out/*_[0-9].png
+experiments/07_nedo/blender_sphere/frame_*.png
+experiments/07_nedo/outputs/
+# 외부 저장소 클론 (각 원본 저장소에서 받습니다)
+experiments/05_skeleton_topo/UniRig/
+experiments/07_nedo/nedo/
