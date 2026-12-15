@@ -1,0 +1,189 @@
+<title>원화·3D 생성 비교</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="3D 워크플로우의 원화(컨셉 이미지) 생성 방식 비교와 로컬 이미지→3D 모델 테스트 결과 보고서. Codex, agy(Antigravity), 로컬 Qwen-Image 2.1, MiniMax H3-Image의 샘플 시트와 Pixal3D, TRELLIS.2, Hunyuan3D 2.1의 렌더 및 메시 통계를 나란히 보여 준다. 추천안과 남은 확인 사항이 포함된 비교 리포트.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* layout: one reading column for verdicts and tables, full-width image plates between sections */
+:root{
+  --bg:#f3f4f6; --surface:#ffffff; --fg:#161a1f; --muted:#5a636e; --line:#d5d9df;
+  --accent:#0d7a72; --accent-soft:#d9efec; --warn:#a85b00; --warn-soft:#fbead1; --bad:#b3362b; --bad-soft:#f8dedb;
+  --sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#12161a; --surface:#1b2026; --fg:#e7eaee; --muted:#9aa4af; --line:#2f363e;
+  --accent:#4cc4b8; --accent-soft:#143a37; --warn:#e5a54a; --warn-soft:#3b2c12; --bad:#ef8a7f; --bad-soft:#40201d; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#12161a; --surface:#1b2026; --fg:#e7eaee; --muted:#9aa4af; --line:#2f363e;
+  --accent:#4cc4b8; --accent-soft:#143a37; --warn:#e5a54a; --warn-soft:#3b2c12; --bad:#ef8a7f; --bad-soft:#40201d; color-scheme:dark }
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 80px}
+.col{max-width:820px;margin-inline:auto}
+.wide{max-width:1400px;margin-inline:auto}
+h1{font-size:2rem;line-height:1.25;font-weight:600;margin:0 0 8px;text-wrap:balance}
+h2{font-size:1.35rem;font-weight:600;margin:56px 0 12px;text-wrap:balance}
+h3{font-size:1.05rem;font-weight:600;margin:28px 0 8px}
+p{margin:0 0 14px}
+.meta{color:var(--muted);font-size:.9rem;font-family:var(--mono)}
+.verdict{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);padding:18px 20px;margin:24px 0}
+.verdict ol{margin:8px 0 0;padding-left:1.3em}
+.verdict li{margin-bottom:8px}
+ul{padding-left:1.2em;margin:0 0 14px}
+li{margin-bottom:6px}
+code{font-family:var(--mono);font-size:.88em;background:var(--accent-soft);padding:1px 5px;border-radius:3px}
+.scroll{overflow-x:auto;margin:16px 0 20px}
+table{border-collapse:collapse;width:100%;min-width:680px;font-size:.92rem;background:var(--surface)}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--bg)}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;font-size:.78rem;font-weight:600;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.good{background:var(--accent-soft);color:var(--accent)} .mid{background:var(--warn-soft);color:var(--warn)} .bad{background:var(--bad-soft);color:var(--bad)}
+figure{margin:20px 0 28px}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--line);background:var(--surface)}
+figcaption{color:var(--muted);font-size:.88rem;margin-top:8px;max-width:820px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:20px}
+.pair figure{margin:0;min-width:0}
+a{color:var(--accent)}
+</style>
+
+<div class="col">
+  <p class="meta">3D 워크플로우 자동화 · 1단계 원화 생성, 2단계 이미지→3D · 2026-12-10 · RTX 4090 24GB</p>
+  <h1>원화 생성 방식 비교와 로컬 이미지→3D 테스트</h1>
+  <p>같은 프롬프트 4종(정면 A-pose 캐릭터, 턴어라운드 시트, 하드서피스 드론, 정·좌·후·우 4면도)을 Codex, agy, 로컬 모델에 그대로 넣어 비교했고, 그 결과물을 로컬 3D 모델에 넣어 메시까지 만들어 봤습니다. 캐릭터 1종과 소품 1종, 시드 1~2개 수준의 표본이라 경향을 보는 용도입니다.</p>
+
+  <div class="verdict">
+    <strong>추천안</strong>
+    <ol>
+      <li><strong>원화 기본값은 Codex</strong>로 두는 것을 권합니다. 프롬프트 반영도와 디자인 밀도가 가장 높았고, 두 번 돌렸을 때 결과가 가장 비슷했습니다.</li>
+      <li><strong>로컬 대안은 Qwen-Image 2.1</strong>입니다. 2K 해상도를 바로 내고 턴어라운드 일관성이 Codex에 가깝습니다. 빠른 대량 시안이 필요하면 H3-Image(4MP를 약 20초)를 씁니다.</li>
+      <li><strong>agy는 3순위</strong>입니다. 그림은 괜찮지만 해상도가 가장 낮고(832×1248 JPG) 2D 일러스트 톤이라, 3D로 넘겼을 때 색이 바뀌고 떠다니는 조각이 생겼습니다.</li>
+      <li><strong>3D는 TRELLIS.2(정면 1장)와 Pixal3D 멀티뷰(4면도)</strong>가 가장 좋았습니다. 그래서 원화 단계의 표준 산출물을 "정면 1장 + 정·좌·후·우 4면도"로 잡는 것을 제안합니다.</li>
+    </ol>
+  </div>
+
+  <h2>1. 원화 생성 비교</h2>
+  <div class="scroll"><table>
+    <tr><th>방식</th><th>모델</th><th>출력</th><th>장당 시간</th><th>3D 입력 적합성</th><th>자동화</th></tr>
+    <tr><td><strong>Codex</strong></td><td>내장 image_gen (모델 ID 비공개)</td><td class="n">1024×1536 PNG</td><td class="n">51~81초</td><td><span class="tag good">가장 좋음</span> 배경, 포즈, 소품 지시를 모두 지킴. 반복 생성 시 디자인이 가장 유사</td><td><code>codex exec</code> 한 줄. stdin을 닫아야 함</td></tr>
+    <tr><td><strong>agy</strong></td><td>내장 image-generator (Gemini 계열, 모델명 미확인)</td><td class="n">832×1248 JPG</td><td class="n">42~49초</td><td><span class="tag mid">보통</span> 뷰 일관성은 좋으나 저해상도, 외곽선 있는 2D 톤</td><td>파일 복사 권한이 막혀 대화 폴더에서 직접 꺼내야 함. 503 재시도 1회 발생</td></tr>
+    <tr><td><strong>Qwen-Image 2.1</strong> (로컬)</td><td>bf16, 25스텝</td><td class="n">1344×2016 PNG</td><td class="n">86~94초</td><td><span class="tag good">좋음</span> 턴어라운드 일관성 우수. 시드마다 의상 디자인은 꽤 달라짐</td><td>ComfyUI API. 한도 없음</td></tr>
+    <tr><td><strong>H3-Image</strong> (로컬)</td><td>int8, 6스텝</td><td class="n">1664×2496 PNG</td><td class="n">20~26초 (첫 로드 80~120초)</td><td><span class="tag mid">보통</span> 가장 빠르고 고해상도. 디자인이 단순해지고 드론에서 집게, 패널 지시를 빠뜨림</td><td>ComfyUI API. 한도 없음</td></tr>
+    <tr><td>Qwen-Image 2512 (기존)</td><td>fp8, 50스텝</td><td class="n">1056×1584</td><td class="n">218~250초</td><td><span class="tag bad">낮음</span> 배경색 지시 무시(푸른 회색), 느림</td><td>ComfyUI API</td></tr>
+    <tr><td>Z-Image Turbo (기존)</td><td>bf16, 9스텝</td><td class="n">1024×1536</td><td class="n">16초</td><td><span class="tag bad">낮음</span> 납작한 벡터 톤, 바닥 그림자 생김</td><td>ComfyUI API</td></tr>
+  </table></div>
+  <p>로컬 모델 선정은 Artificial Analysis 리더보드의 오픈 웨이트 상위권과 ComfyUI 네이티브 지원 여부를 기준으로 했습니다. 리더보드 오픈 웨이트 1위인 Ming-Image-0.2-Design은 텍스트 위주 디자인 레이아웃용이라 제외했고, FLUX.3 Image Klein은 아래 사유로 아직 못 돌렸습니다.</p>
+</div>
+
+<div class="wide">
+  <figure><img src="img/img_p1_run1.jpg" alt="정면 A-pose 캐릭터를 여섯 방식으로 생성한 비교 시트"><figcaption>프롬프트 1, 정면 A-pose. 위 왼쪽부터 Codex, agy, Qwen-Image 2.1, 아래는 H3-Image, Qwen-Image 2512, Z-Image Turbo.</figcaption></figure>
+  <figure><img src="img/img_p1_run2.jpg" alt="같은 프롬프트를 두 번째로 생성한 비교 시트"><figcaption>같은 프롬프트의 두 번째 생성. 위 그림과 비교하면 반복 일관성을 볼 수 있습니다. Codex와 agy가 가장 비슷하게 유지됩니다.</figcaption></figure>
+  <figure><img src="img/img_p4_run1.jpg" alt="정면, 좌측, 후면, 우측 4면도 비교"><figcaption>프롬프트 4, 정·좌·후·우 4면도. 멀티뷰 3D 입력으로 쓴 시트입니다. 네 방식 모두 의상과 비율이 뷰 사이에서 유지됐습니다.</figcaption></figure>
+  <figure><img src="img/img_p2_run1.jpg" alt="정면, 측면, 후면, 3/4 턴어라운드 시트 비교"><figcaption>프롬프트 2, 정·측·후·3/4 턴어라운드.</figcaption></figure>
+  <figure><img src="img/img_p3_run1.jpg" alt="하드서피스 드론 비교"><figcaption>프롬프트 3, 하드서피스 드론. 프로펠러 덕트 4개, 센서 클러스터, 하단 집게를 모두 넣은 것은 Codex와 agy입니다.</figcaption></figure>
+  <h3 style="margin-top:36px">드론 구조 일관성 점검</h3>
+  <p>Qwen-Image 2.1의 첫 드론은 오른쪽 암 하나에 로터가 달리고 그 로터에서 다시 암이 뻗어 다음 로터로 이어져, 왼쪽과 구조가 달랐습니다. 같은 프롬프트로 시드를 바꿔 보니 네 장 중 한 장만 구조가 맞았습니다. 프롬프트에 좌우 대칭, 로터 네 개, 로터마다 본체에서 나오는 독립된 암을 명시하자 네 장 모두 구조가 맞았습니다. Codex, agy, Qwen-Image 2512는 원래 프롬프트에서도 로터마다 암이 따로 있었습니다.</p>
+  <figure><img src="img/drone_qwen21_orig_seeds.jpg" alt="원래 프롬프트로 만든 Qwen-Image 2.1 드론 시드 2, 3, 4"><figcaption>원래 프롬프트, Qwen-Image 2.1 시드 2, 3, 4. 가운데(시드 3)만 로터마다 암이 따로 있습니다.</figcaption></figure>
+  <figure><img src="img/drone_qwen21_structured.jpg" alt="구조를 명시한 프롬프트로 만든 Qwen-Image 2.1 드론 네 장"><figcaption>구조를 명시한 프롬프트, Qwen-Image 2.1 시드 1~4. 네 장 모두 암 네 개가 본체에서 따로 나옵니다. 시드 1은 앞쪽 덕트 모양이 찌그러졌고, 시점이 정면 위쪽으로 바뀌는 경향이 있습니다.</figcaption></figure>
+  <figure><img src="img/drone_others.jpg" alt="Codex, agy, Qwen-Image 2512 드론 비교"><figcaption>같은 기준으로 본 다른 방식. Codex는 두 프롬프트 모두 구조와 집게가 맞습니다. Qwen-Image 2512는 구조는 맞지만 집게 대신 짐벌 카메라와 다리가 나오고 배경에 그림자가 남습니다.</figcaption></figure>
+  <figure><img src="img/drone_edit_before_after.jpg" alt="Qwen-Image-Edit 2511로 보정한 전후"><figcaption>문제가 된 첫 이미지(왼쪽)를 Qwen-Image-Edit 2511로 보정한 결과(오른쪽). 오른쪽 암은 본체에서 따로 나오게 고쳐졌지만 왼쪽 두 암이 한 지점에서 갈라지고, 해상도가 1024로 내려갑니다.</figcaption></figure>
+  <h3 style="margin-top:36px">크리처와 일상 프랍</h3>
+  <p>드론만의 문제인지 보려고 크리처 2종과 일상 프랍 3종을 Codex, agy, Qwen-Image 2.1, 2512로 한 장씩 생성했습니다. 프롬프트에는 꼬리 두 개, 다리 여섯 개, 등받이 살 다섯 개처럼 셀 수 있는 조건을 넣었습니다. Qwen-Image 2.1은 형태가 무너지지는 않았지만 개수와 배치 지시를 자주 놓쳤고, 지시 준수는 Codex, agy, Qwen-Image 2.1, 2512 순이었습니다. 정확한 개수는 네 방식 모두 약했습니다.</p>
+  <figure><img src="img/img_c1_run1.jpg" alt="네발 숲 짐승 비교"><figcaption>네발 숲 짐승. 꼬리 두 개를 지킨 것은 Codex와 agy입니다. Qwen-Image 2.1과 2512는 꼬리가 하나이고, 2512는 털 색이 주황으로 바뀌었습니다. Codex와 agy는 2D 일러스트 톤입니다.</figcaption></figure>
+  <figure><img src="img/img_c2_run1.jpg" alt="갑각 크리처 비교"><figcaption>갑각 크리처. 눈 네 개와 더듬이는 Codex가 가장 잘 지켰습니다. 걷는 다리 여섯 개는 어느 쪽도 분명하게 맞지 않았고 Qwen-Image 2.1은 다리가 훨씬 많습니다.</figcaption></figure>
+  <figure><img src="img/img_d1_run1.jpg" alt="나무 안락의자 비교"><figcaption>나무 안락의자. 네 방식 모두 구조는 멀쩡합니다. 등받이 살 다섯 개는 정확히 맞춘 쪽이 없어 보입니다.</figcaption></figure>
+  <figure><img src="img/img_d2_run1.jpg" alt="자전거 비교"><figcaption>자전거. Codex와 agy는 다이아몬드 프레임, 앞 바구니, 뒤 짐받이, 받침대를 모두 넣었습니다. Qwen-Image 2.1은 프레임이 스텝스루 형태로 바뀌고 바구니가 뒤로 갔습니다. 2512도 프레임이 다릅니다.</figcaption></figure>
+  <figure><img src="img/img_d3_run1.jpg" alt="등산 배낭 비교"><figcaption>등산 배낭. Codex와 agy가 지시에 가깝습니다. Qwen-Image 2.1은 물병이 겹쳐 나오고 매트 모양이 어색하며, 2512는 가죽 버클이 플라스틱 버클로 바뀌었습니다.</figcaption></figure>
+</div>
+
+<div class="col">
+  <h2>2. 로컬 이미지→3D 테스트</h2>
+  <p>업데이트한 ComfyUI의 네이티브 템플릿을 헤드리스로 돌렸습니다. 세 모델 모두 커스텀 노드 없이 동작합니다.</p>
+  <div class="scroll"><table>
+    <tr><th>모델</th><th>입력</th><th>시간</th><th>출력</th><th>결과</th></tr>
+    <tr><td><strong>TRELLIS.2</strong></td><td>정면 1장</td><td class="n">93초</td><td class="n">70만 tri, 4K PBR</td><td><span class="tag good">가장 좋음</span> 똑바로 서고 끈, 버클, 머리카락 결까지 살아남음. 뒷면은 모델이 추정</td></tr>
+    <tr><td><strong>Pixal3D 멀티뷰</strong></td><td>4면도</td><td class="n">124~150초</td><td class="n">70만 tri, 4K PBR</td><td><span class="tag good">좋음</span> 뒷면과 옆면이 원화와 일치. 뷰당 해상도가 낮아 미세 디테일은 조금 덜함</td></tr>
+    <tr><td><strong>Pixal3D</strong></td><td>정면 1장</td><td class="n">84~93초</td><td class="n">70만 tri, 4K PBR</td><td><span class="tag mid">입력에 민감</span> 디테일은 TRELLIS.2급이나 Codex 원화에서는 몸이 뒤로 기울어짐. 다른 원화에서는 정상</td></tr>
+    <tr><td><strong>Hunyuan3D 2.1</strong></td><td>정면 1장</td><td class="n">51~57초</td><td class="n">15~43만 tri, 텍스처 없음</td><td><span class="tag bad">낮음</span> 형상만 나오고 표면이 뭉개지며 가시 같은 아티팩트 발생</td></tr>
+  </table></div>
+  <ul>
+    <li>눈 주변 텍스처가 검게 뭉치는 현상이 Codex 원화 기반 결과 두 건에서 보였습니다. 원화에서 앞머리와 머리핀이 눈을 가린 부분입니다.</li>
+    <li>모든 결과가 약 70만 삼각형, 수천 개의 분리된 조각, 비매니폴드 에지 10만 개 이상인 원시 메시입니다. 리깅에 쓰려면 다음 단계인 리토폴로지가 반드시 필요합니다.</li>
+    <li>드론은 Hunyuan3D 2.1만 성공했고, Pixal3D와 TRELLIS.2는 VRAM 부족으로 실패했습니다. 테스트 중 다른 프로그램(게임)이 VRAM 약 9GB를 쓰고 있었습니다.</li>
+  </ul>
+</div>
+
+<div class="wide">
+  <figure><img src="img/3d_trellis2_codex_p1.jpg" alt="TRELLIS.2 결과 렌더"><figcaption>TRELLIS.2, Codex 정면 원화 입력. 윗줄은 텍스처(정면, 3/4, 측면, 후면), 아랫줄은 무채색 형상과 상반신 와이어프레임.</figcaption></figure>
+  <figure><img src="img/3d_pixal3dmv_codex_p4.jpg" alt="Pixal3D 멀티뷰 결과 렌더"><figcaption>Pixal3D 멀티뷰, Codex 4면도 입력.</figcaption></figure>
+  <div class="pair">
+    <figure><img src="img/3d_pixal3d_codex_p1.jpg" alt="Pixal3D 단일 뷰 결과 렌더"><figcaption>Pixal3D 단일 뷰, Codex 정면 원화. 측면에서 몸이 뒤로 기울어 있습니다.</figcaption></figure>
+    <figure><img src="img/3d_hunyuan21_codex_p1.jpg" alt="Hunyuan3D 2.1 결과 렌더"><figcaption>Hunyuan3D 2.1, 같은 원화. 텍스처 없이 형상만 나옵니다.</figcaption></figure>
+  </div>
+  <h3 class="col" style="margin-top:36px">원화 방식별로 같은 3D 모델(Pixal3D 단일 뷰)에 넣었을 때</h3>
+  <div class="pair">
+    <figure><img src="img/3d_pixal3d_qwen21_p1.jpg" alt="Qwen-Image 2.1 원화의 3D 결과"><figcaption>Qwen-Image 2.1 원화. 색과 형태가 원화대로 유지됩니다.</figcaption></figure>
+    <figure><img src="img/3d_pixal3d_h3_p1.jpg" alt="H3-Image 원화의 3D 결과"><figcaption>H3-Image 원화. 가장 깔끔하지만 디자인 자체가 단순합니다.</figcaption></figure>
+    <figure><img src="img/3d_pixal3d_agy_p1.jpg" alt="agy 원화의 3D 결과"><figcaption>agy 원화. 머리색이 파랗게 바뀌고 주변에 떠다니는 조각이 생겼습니다.</figcaption></figure>
+    <figure><img src="img/3d_pixal3dmv_qwen21_p4.jpg" alt="Qwen-Image 2.1 4면도의 멀티뷰 3D 결과"><figcaption>Qwen-Image 2.1 4면도를 Pixal3D 멀티뷰에 넣은 결과.</figcaption></figure>
+  </div>
+  <h3 class="col" style="margin-top:36px">크리처, 일상 프랍, 드론을 TRELLIS.2에 넣었을 때</h3>
+  <p>단일 이미지 한 장을 TRELLIS.2에 넣은 결과입니다. 한 건에 60초에서 300초가 걸렸고 모두 약 70만 삼각형, 4K 텍스처로 나왔습니다. 의자, 자전거, 배낭 같은 프랍과 크리처는 원화 그대로 입체가 됐고 보이지 않는 뒷면도 자연스럽게 채워졌습니다. 메시 품질은 캐릭터 때와 같아서 리토폴로지가 필요합니다.</p>
+  <figure><img src="img/3d_trellis2_codex_p3.jpg" alt="Codex 드론의 3D 결과"><figcaption>보류했던 드론 재시도. GPU가 비어 있는 상태에서는 메모리 오류 없이 생성됐고, 로터 네 개와 집게가 유지됩니다. 렌더 화면이 좁아 좌우가 잘려 보입니다.</figcaption></figure>
+  <figure><img src="img/3d_trellis2_qwen21_p3b.jpg" alt="구조 명시 프롬프트 Qwen-Image 2.1 드론의 3D 결과"><figcaption>구조 명시 프롬프트로 만든 Qwen-Image 2.1 드론. 원화가 위에서 내려다본 시점이라 3D에서는 납작하게 눌리고 로터가 사라졌습니다. 구조를 명시할 때도 3/4 시점은 따로 지켜야 합니다.</figcaption></figure>
+  <div class="pair">
+    <figure><img src="img/3d_trellis2_codex_c1.jpg" alt="Codex 숲 짐승 3D"><figcaption>Codex 숲 짐승. 꼬리 두 개와 뿔이 유지됩니다.</figcaption></figure>
+    <figure><img src="img/3d_trellis2_qwen21_c1.jpg" alt="Qwen-Image 2.1 숲 짐승 3D"><figcaption>Qwen-Image 2.1 숲 짐승. 형태가 가장 깔끔합니다.</figcaption></figure>
+    <figure><img src="img/3d_trellis2_codex_c2.jpg" alt="Codex 갑각 크리처 3D"><figcaption>Codex 갑각 크리처.</figcaption></figure>
+    <figure><img src="img/3d_trellis2_qwen21_c2.jpg" alt="Qwen-Image 2.1 갑각 크리처 3D"><figcaption>Qwen-Image 2.1 갑각 크리처.</figcaption></figure>
+    <figure><img src="img/3d_trellis2_codex_d2.jpg" alt="Codex 자전거 3D"><figcaption>Codex 자전거. 바퀴살과 바구니 같은 가는 구조도 형상으로 나옵니다.</figcaption></figure>
+    <figure><img src="img/3d_trellis2_qwen21_d2.jpg" alt="Qwen-Image 2.1 자전거 3D"><figcaption>Qwen-Image 2.1 자전거.</figcaption></figure>
+    <figure><img src="img/3d_trellis2_codex_d1.jpg" alt="Codex 안락의자 3D"><figcaption>Codex 안락의자. 가장 깨끗한 결과입니다.</figcaption></figure>
+    <figure><img src="img/3d_trellis2_codex_d3.jpg" alt="Codex 배낭 3D"><figcaption>Codex 배낭.</figcaption></figure>
+    <figure><img src="img/3d_trellis2_qwen21_d3.jpg" alt="Qwen-Image 2.1 배낭 3D"><figcaption>Qwen-Image 2.1 배낭. 첫 시도는 메모리 오류였고 재시도에서 생성됐습니다.</figcaption></figure>
+  </div>
+</div>
+
+<div class="col">
+  <h2>3. 파트별 원화 추출</h2>
+  <p>하드서피스를 파트 단위로 3D 생성하거나 모델링할 때 쓸 입력을 얻는 세 가지 방법을 비교했습니다. 레퍼런스가 필요한 방법에는 모든 모델에 같은 Codex 원화를 넣었습니다. Codex와 agy는 한 장씩, Qwen 계열은 시드 두 개씩 생성했습니다.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>방법</th><th>Codex</th><th>agy</th><th>Qwen-Image 2.1</th><th>Qwen-Image-Edit 2511</th></tr></thead>
+    <tbody>
+      <tr><td>텍스트만으로 파트 시트</td><td>개수와 배치 모두 정확</td><td>개수와 배치 모두 정확</td><td>실패. 조립된 덩어리와 조각이 뒤섞임</td><td>해당 없음 (2512는 조립된 의자를 그림)</td></tr>
+      <tr><td>레퍼런스 원화의 분해도</td><td>디자인을 유지한 채 깔끔하게 분리</td><td>디자인은 유지하나 분리가 덜 됨</td><td>의자는 무난, 드론은 수십 조각으로 부서짐</td><td>글자와 치수선이 생기고 파트가 깨짐</td></tr>
+      <tr><td>레퍼런스에서 파트 하나 분리</td><td>네 파트 모두 성공</td><td>네 파트 모두 성공</td><td>단순 파트는 성공, 로터는 시드 둘 중 하나만 성공</td><td>단순 파트만 성공, 로터는 실패</td></tr>
+    </tbody>
+  </table></div>
+  <p>가장 안정적인 방법은 레퍼런스에서 파트를 하나씩 분리하는 것입니다. 원화의 디자인이 그대로 유지되고, 가려져 있던 접합부도 그럴듯하게 채워지며, 결과 이미지를 바로 3D 모델에 넣을 수 있습니다. 텍스트만으로 만든 파트 시트는 Codex와 agy가 다리 네 개, 등받이 살 다섯 개, 로터와 암 네 개씩을 정확히 그려서 개수 정확도가 조립된 원화보다 오히려 높았습니다. 판정은 눈으로 본 것입니다.</p>
+  <figure><img src="img/parts_e1_chair.jpg" alt="텍스트만으로 만든 의자 파트 시트"><figcaption>텍스트만으로 만든 의자 파트 시트. Codex와 agy는 다리 4, 팔걸이 2, 좌판 틀, 쿠션, 위아래 가로대, 살 5개를 모두 맞췄습니다.</figcaption></figure>
+  <figure><img src="img/parts_e1_drone.jpg" alt="텍스트만으로 만든 드론 파트 시트"><figcaption>텍스트만으로 만든 드론 파트 시트. Codex와 agy는 본체, 암 4, 로터 4, 센서, 집게를 맞췄습니다. Qwen-Image 2.1은 본체 주변에 조각이 흩어집니다.</figcaption></figure>
+  <figure><img src="img/parts_e2_chair.jpg" alt="의자 분해도"><figcaption>레퍼런스 의자의 분해도. 맨 왼쪽이 레퍼런스입니다. Edit 2511은 지시와 달리 글자와 치수선을 넣었습니다.</figcaption></figure>
+  <figure><img src="img/parts_e2_drone.jpg" alt="드론 분해도"><figcaption>레퍼런스 드론의 분해도. Codex가 로터, 암, 본체 상하, 센서, 집게로 가장 읽기 쉽게 나눴습니다.</figcaption></figure>
+  <figure><img src="img/parts_e2_bike.jpg" alt="자전거 분해도"><figcaption>레퍼런스 자전거의 분해도. Codex만 바퀴, 프레임, 체인, 크랭크, 안장, 핸들, 바구니, 짐받이로 충분히 분리했습니다.</figcaption></figure>
+  <figure><img src="img/parts_e3_rotor.jpg" alt="드론 로터와 암 분리"><figcaption>드론에서 로터와 암만 분리. Codex와 agy는 본체에 꽂히는 접합부까지 만들었습니다. Qwen-Image 2.1 시드 2와 Edit 2511은 다른 것을 그렸습니다.</figcaption></figure>
+  <div class="pair">
+    <figure><img src="img/parts_e3_wheel.jpg" alt="자전거 앞바퀴 분리"><figcaption>자전거 앞바퀴. Edit 2511은 흙받이가 남았습니다.</figcaption></figure>
+    <figure><img src="img/parts_e3_cushion.jpg" alt="의자 쿠션 분리"><figcaption>의자 쿠션. 모든 모델이 성공했습니다.</figcaption></figure>
+    <figure><img src="img/parts_e3_buckle.jpg" alt="배낭 버클 분리"><figcaption>배낭의 가죽 끈과 버클. 모든 모델이 비슷하게 성공했습니다.</figcaption></figure>
+  </div>
+  <h3 style="margin-top:36px">분리한 파트를 3D로</h3>
+  <figure><img src="img/3d_part_e3_rotor.jpg" alt="분리한 로터의 3D 결과"><figcaption>Codex로 분리한 로터와 암을 TRELLIS.2에 넣은 결과. 파트 하나가 독립된 3D 에셋으로 나옵니다.</figcaption></figure>
+  <figure><img src="img/3d_part_e1_chair.jpg" alt="파트 시트의 3D 결과"><figcaption>Codex 의자 파트 시트를 그대로 TRELLIS.2에 넣은 결과. 파트가 서로 떨어진 채 한 번에 생성됩니다. 다만 파트마다 놓인 각도와 깊이가 제각각이라 조립하려면 정렬이 필요합니다.</figcaption></figure>
+</div>
+
+<div class="col">
+  <h2>4. 환경에 적용한 변경</h2>
+  <ul>
+    <li>ComfyUI를 v0.20.1에서 v0.47.5로, torch를 2.11에서 2.14.1로 올렸습니다. torch 2.11에서는 Qwen-Image 2.1이 실행 중 죽었습니다. 이전 커밋 해시와 패키지 목록은 <code>experiments/01_concept_art</code>에 남겨 두었습니다.</li>
+    <li>새로 받은 가중치는 이미지 모델 약 80GB(Qwen-Image 2.1, H3-Image), 3D 모델 약 45GB(Pixal3D, Pixal3D 멀티뷰, TRELLIS.2, Hunyuan3D 2.1과 보조 모델)입니다.</li>
+    <li>스크립트와 결과물은 <code>~/Projects/3d-workflow/experiments</code> 아래에 있습니다. <code>01_concept_art</code>에 생성 스크립트와 원화, <code>02_image_to_3d</code>에 3D 실행 스크립트, GLB, 렌더가 있습니다.</li>
+  </ul>
+
+  <h2>5. 확인이 필요한 것</h2>
+  <ul>
+    <li><strong>FLUX.3 Image Klein</strong>은 공식 저장소가 승인제라 받지 못했고, 이후 비교 대상에서 제외하기로 했습니다.</li>
+    <li><strong>구조 판정 자동화</strong>가 없습니다. 지금은 부품 개수와 연결을 눈으로 확인하고 있어, 여러 시드 중 고르는 단계를 자동화하려면 별도 검사 방법이 필요합니다.</li>
+    <li>이번 비교는 눈으로 본 정성 평가이고 표본이 작습니다. Codex와 Qwen-Image 2.1의 우열은 캐릭터 종류를 늘려 다시 확인할 가치가 있습니다.</li>
+  </ul>
+  <p class="meta">출처: <a href="https://artificialanalysis.ai/image/leaderboard/text-to-image?open-weights=true">Artificial Analysis Text to Image Leaderboard</a>, <a href="https://docs.comfy.org/changelog">ComfyUI Changelog</a>, <a href="https://blog.comfy.org/p/trellis2-and-pixal3d-are-now-native">Trellis.2 and Pixal3D in ComfyUI</a></p>
+</div>

@@ -1,0 +1,5 @@
+h3 local_h3_image/p1_run1.png 80s
+h3 local_h3_image/p2_run1.png 120s
+h3 local_h3_image/p3_run1.png 20s
+h3 local_h3_image/p1_run2.png 20s
+h3 local_h3_image/p4_run1.png 26s

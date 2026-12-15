@@ -1,0 +1,60 @@
+{
+ "parts": 6,
+ "assembled_tris": 4195980,
+ "whole_tris": 699676,
+ "asm_to_whole_mean_pct": 0.755,
+ "whole_to_asm_mean_pct": 1.293,
+ "asm_to_whole_p95_pct": 2.408,
+ "whole_to_asm_p95_pct": 4.772,
+ "fits": {
+  "rotor_FL": {
+   "part": "trellis2_codexpart_e3_rotor.glb",
+   "region_points": 12350,
+   "residual_pct": 1.787,
+   "scale": 0.3907,
+   "reflected": true
+  },
+  "rotor_BL": {
+   "part": "trellis2_codexpart_e3_rotor.glb",
+   "region_points": 12350,
+   "residual_pct": 1.368,
+   "scale": 0.4392,
+   "reflected": true
+  },
+  "rotor_FR": {
+   "part": "trellis2_codexpart_e3_rotor.glb",
+   "region_points": 12277,
+   "residual_pct": 1.86,
+   "scale": 0.3872,
+   "reflected": false
+  },
+  "rotor_BR": {
+   "part": "trellis2_codexpart_e3_rotor.glb",
+   "region_points": 12277,
+   "residual_pct": 1.318,
+   "scale": 0.4405,
+   "reflected": true
+  },
+  "clamp": {
+   "part": "trellis2_codexpart_e3_clamp.glb",
+   "region_points": 10318,
+   "residual_pct": 2.7,
+   "scale": 0.2353,
+   "reflected": false
+  },
+  "body": {
+   "part": "trellis2_codexpart_e3_body.glb",
+   "region_points": 58437,
+   "residual_pct": 2.053,
+   "scale": 0.5838,
+   "reflected": false
+  }
+ },
+ "min_gap_to_body_pct": {
+  "rotor_FL": 0.002,
+  "rotor_BL": 0.007,
+  "rotor_FR": 0.0,
+  "rotor_BR": 0.006,
+  "clamp": 0.0
+ }
+}
